@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10251f">
+<title>SK SHOPIK OT Manager</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#17231e;--muted:#64736b;--line:#dce5df;--green:#176b4a;--green2:#e5f3eb;--red:#a83232;--amber:#fff2d5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:#10251f;color:#fff;padding:22px 16px 18px}header .sub{color:#b9d2c6;font-size:13px}h1{font-size:22px;margin:0 0 4px}.wrap{max-width:760px;margin:auto;padding:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:13px;box-shadow:0 3px 12px #10251f08}
+.monthbar{display:flex;gap:8px;align-items:center;justify-content:space-between}.monthbar button{width:42px;padding:8px}
+button,.btn{border:0;border-radius:10px;padding:11px 13px;background:var(--green);color:#fff;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#e9efeb;color:#21372d}button.danger{background:#fff0f0;color:var(--red)}button:disabled{opacity:.45}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.stat{background:#f4f8f5;border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:22px}
+label{display:block;font-size:13px;color:#45574d;margin:10px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;background:#fff;color:#15231b;font:inherit}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.day{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#fff}.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.date{font-weight:750}.weekday{font-size:12px;color:var(--muted)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.result{margin-top:10px;padding:10px;border-radius:10px;background:#f2f7f3;font-size:13px;display:flex;justify-content:space-between;gap:8px}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#edf2ee;color:#40564a}.pill.abs{background:#ffe9e9;color:#9b2828}.pill.fr{background:#fff1d5;color:#795414}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{flex:1}.muted{color:var(--muted);font-size:12px}.reportrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);gap:10px}.reportrow:last-child{border:0}.reportrow strong{text-align:right}.notice{background:#fff8e8;border:1px solid #f1dfb7;padding:10px;border-radius:10px;font-size:12px;color:#6c551d}.bio-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.bio-actions button{font-size:12px;padding:10px 6px}.bio-status{font-size:12px;color:var(--muted);margin-top:7px}
+.hidden{display:none!important}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}.day{padding:14px}.fields{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><h1>SK SHOPIK – OT Manager</h1><div class="sub">আপনার ব্যক্তিগত হাজিরা ও ওভারটাইম হিসাব</div></div></header>
+<main class="wrap">
+<section class="panel">
+ <div class="monthbar"><button class="secondary" id="prev">‹</button><div style="text-align:center"><b id="periodTitle">হিসাবের মাস</b><div class="muted" id="periodRange"></div></div><button class="secondary" id="next">›</button></div>
+ <div class="stats">
+  <div class="stat"><small>মোট OT ঘণ্টা</small><strong id="sHours">০</strong></div>
+  <div class="stat"><small>মোট OT টাকা</small><strong id="sOt">৳০.০০</strong></div>
+  <div class="stat"><small>উপস্থিতি</small><strong id="sPresent">০ দিন</strong></div>
+  <div class="stat"><small>Absent</small><strong id="sAbsent">০ দিন</strong></div>
+ </div>
+</section>
+<section class="panel">
+ <b>মাসিক বেতনের তথ্য</b>
+ <div class="grid2">
+  <div><label for="salary">মাসিক বেতন (৳)</label><input id="salary" type="number" min="0" step="0.01" value="11500"></div>
+  <div><label>দৈনিক বেতন (৩০ দিন)</label><input id="daily" readonly></div>
+ </div>
+ <div class="muted">OT রেট: ৳৪৭ / পূর্ণ ঘণ্টা · হাজিরা বোনাস: ৳৭০০ (একদিনও Absent না হলে)</div>
+</section>
+<section class="panel">
+ <b>ফিঙ্গারপ্রিন্ট / ফোনের বায়োমেট্রিক</b>
+ <div class="muted" style="margin:5px 0 8px">প্রথমে HTTPS ওয়েবসাইটে এই ফোনের বায়োমেট্রিক নিবন্ধন করুন। এরপর প্রতিদিন আগমন বা ছুটির সময় যাচাই করে বর্তমান সময় বসাতে পারবেন।</div>
+ <div class="actions"><button id="bioRegister">এই ফোনে বায়োমেট্রিক চালু করুন</button></div>
+ <div id="bioStatus" class="bio-status">এখনো এই ফোনে বায়োমেট্রিক চালু করা হয়নি।</div>
+ <div class="notice" style="margin-top:9px">নোট: ফিঙ্গারপ্রিন্ট/বায়োমেট্রিক যাচাইয়ের জন্য ওয়েবসাইটটি HTTPS ঠিকানায় খুলতে হবে। ফোনের সেটিংসে ফিঙ্গারপ্রিন্ট না থাকলে Android-এর স্ক্রিন লক পদ্ধতি আসতে পারে। ম্যানুয়াল সময় সবসময় ব্যবহার করা যাবে।</div>
+</section>
+<section class="panel">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>দৈনিক তারিখের তালিকা</b><span class="pill">২৬ থেকে ২৫</span></div>
+ <div class="muted" style="margin-top:5px">প্রতিদিন আগমন ও ছুটির সময় লিখুন। দেরিতে এলে OT কমবে না। আগের দিনের খালি ঘরও পরে পূরণ করতে পারবেন।</div>
+ <div id="days"></div>
+</section>
+<section class="panel" id="report">
+ <b>মাসিক রিপোর্ট</b>
+ <div class="muted" id="reportRange"></div>
+ <div id="reportRows" style="margin-top:8px"></div>
+ <div class="notice">মূল বেতন, OT, হাজিরা বোনাস ও Absent কর্তন আলাদা দেখানো হয়েছে। নিজে যোগ করে নেবেন। শুক্রবার খোলা থাকলে ৮ ঘণ্টা OT গণনা হবে।</div>
+</section>
+<section class="panel">
+ <b>ডেটা সংরক্ষণ ও ব্যাকআপ</b>
+ <div class="muted" style="margin:5px 0 10px">এই ডিভাইসের ব্রাউজারে তথ্য সেভ হবে। ব্রাউজারের ডেটা মুছে গেলে তথ্য হারাতে পারে—মাঝে মাঝে ব্যাকআপ ডাউনলোড করুন।</div>
+ <div class="actions"><button id="backup">ব্যাকআপ ডাউনলোড</button><button class="secondary" id="restoreBtn">ব্যাকআপ ফিরিয়ে আনুন</button><input id="restoreFile" class="hidden" type="file" accept="application/json"></div>
+</section>
+</main>
+<script>
+const RATE=47, BONUS=700, KEY='skshopik_ot_manager_v1';
+const bn=n=>Number(n).toLocaleString('bn-BD',{maximumFractionDigits:2});
+const money=n=>'৳'+Number(n||0).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+let now=new Date(), periodStart=new Date(now.getFullYear(),now.getMonth(), now.getDate()>=26?26: -5);
+periodStart.setHours(0,0,0,0);
+let state=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{salary:11500,days:{}}}catch(e){return {salary:11500,days:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function keyDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function parseKey(k){let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function startFor(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate()>=26?26:-5)}
+function endFor(s){return new Date(s.getFullYear(),s.getMonth()+1,25)}
+function addDays(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function bnDate(d){return d.toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'})}
+function weekday(d){return d.toLocaleDateString('bn-BD',{weekday:'long'})}
+function currentPeriodKey(){return keyDate(periodStart)}
+function getEntry(k){return state.days[k]||{status:'blank',arrival:'08:00',leave:'',shift:'normal'}}
+function isFriday(d){return d.getDay()===5}
+function calc(e,d){
+ if(e.status==='absent'||e.status==='closed')return {hours:0,amount:0};
+ if(isFriday(d)&&e.status==='open')return {hours:8,amount:8*RATE};
+ if(!e.leave)return {hours:0,amount:0};
+ let [h,m]=e.leave.split(':').map(Number); if(!Number.isFinite(h)||!Number.isFinite(m))return {hours:0,amount:0};
+ let leave=h*60+m; let start=17*60;
+ if(e.shift==='night' && leave<start) leave+=1440;
+ // For ordinary shift, after-midnight leave is also treated as next-day time.
+ if(leave<start) leave+=1440;
+ let mins=Math.max(0,leave-start), hours=Math.floor(mins/60);
+ return {hours,amount:hours*RATE};
+}
+const BIO_KEY='skshopik_ot_biometric_credential_v1';
+const randomBytes=n=>{let a=new Uint8Array(n);crypto.getRandomValues(a);return a};
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const fromB64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+function bioAvailable(){return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext && location.hostname);}
+function setBioStatus(msg){let el=document.getElementById('bioStatus');if(el)el.textContent=msg;}
+async function registerBiometric(){
+ if(!bioAvailable()){setBioStatus('বায়োমেট্রিক চালু করতে HTTPS ওয়েবসাইটে খুলুন। ডাউনলোড করা HTML ফাইলে এই সুবিধা কাজ করবে না।');return;}
+ try{
+  const cred=await navigator.credentials.create({publicKey:{challenge:randomBytes(32),rp:{name:'SK SHOPIK OT Manager',id:location.hostname},user:{id:randomBytes(16),name:'ot-manager-user',displayName:'OT Manager User'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'discouraged',userVerification:'required'},timeout:60000,attestation:'none'}});
+  if(!cred)throw new Error('বায়োমেট্রিক নিবন্ধন সম্পন্ন হয়নি');
+  localStorage.setItem(BIO_KEY,b64u(cred.rawId));setBioStatus('এই ফোনে বায়োমেট্রিক চালু হয়েছে। এখন দৈনিক তালিকা থেকে আগমন/ছুটি যাচাই করতে পারবেন।');
+ }catch(e){setBioStatus('বায়োমেট্রিক চালু হয়নি: '+(e.message||'অনুমতি বা HTTPS ঠিকানা পরীক্ষা করুন।'));}
+}
+async function verifyBiometric(){
+ if(!bioAvailable())throw new Error('ফিঙ্গারপ্রিন্টের জন্য HTTPS ওয়েবসাইট প্রয়োজন।');
+ const id=localStorage.getItem(BIO_KEY);if(!id)throw new Error('আগে “এই ফোনে বায়োমেট্রিক চালু করুন” চাপুন।');
+ const assertion=await navigator.credentials.get({publicKey:{challenge:randomBytes(32),allowCredentials:[{type:'public-key',id:fromB64u(id)}],userVerification:'required',timeout:60000}});
+ if(!assertion)throw new Error('যাচাই সম্পন্ন হয়নি।');
+ const data=new Uint8Array(assertion.response.authenticatorData);
+ if(data.length<33 || !(data[32]&0x04))throw new Error('ফোনের বায়োমেট্রিক যাচাই নিশ্চিত হয়নি।');
+}
+async function stampTime(k,field){
+ try{
+  await verifyBiometric();let e=getEntry(k);if(e.status==='absent')throw new Error('Absent দিনের সময় বদলানো যাবে না।');
+  let d=new Date();let value=pad(d.getHours())+':'+pad(d.getMinutes());
+  e[field]=value;if(e.status==='blank')e.status='present';state.days[k]=e;save();render();setBioStatus((field==='arrival'?'আগমন':'ছুটি')+' সময় '+value+' সেভ হয়েছে।');
+ }catch(e){alert(e.message||'বায়োমেট্রিক যাচাই করা যায়নি।');}
+}
+function render(){
+ document.getElementById('salary').value=state.salary??11500;
+ document.getElementById('daily').value=money((Number(state.salary)||0)/30);
+ let end=endFor(periodStart);
+ document.getElementById('periodTitle').textContent=end.toLocaleDateString('bn-BD',{month:'long',year:'numeric'})+' হিসাব';
+ document.getElementById('periodRange').textContent=bnDate(periodStart)+' – '+bnDate(end);
+ document.getElementById('reportRange').textContent=bnDate(periodStart)+' থেকে '+bnDate(end);
+ let days=[],totalH=0,totalOT=0,abs=0,pres=0,frOpen=0,frClosed=0,filled=0;
+ for(let d=new Date(periodStart);d<=end;d=addDays(d,1)){
+  let k=keyDate(d),e=getEntry(k),c=calc(e,d);days.push({d,k,e,c});
+  totalH+=c.hours;totalOT+=c.amount;
+  if(e.status==='absent')abs++;
+  if(e.status==='present'||(isFriday(d)&&e.status==='open'))pres++;
+  if(isFriday(d)&&e.status==='open')frOpen++;
+  if(isFriday(d)&&e.status==='closed')frClosed++;
+  if(e.status!=='blank')filled++;
+ }
+ document.getElementById('sHours').textContent=bn(totalH);
+ document.getElementById('sOt').textContent=money(totalOT);
+ document.getElementById('sPresent').textContent=bn(pres)+' দিন';
+ document.getElementById('sAbsent').textContent=bn(abs)+' দিন';
+ const host=document.getElementById('days');host.innerHTML='';
+ days.forEach(({d,k,e,c})=>{
+  let fri=isFriday(d), status=e.status;
+  let card=document.createElement('div');card.className='day';
+  let tag=status==='absent'?'<span class="pill abs">Absent</span>':status==='open'?'<span class="pill fr">শুক্রবার খোলা</span>':status==='closed'?'<span class="pill fr">শুক্রবার বন্ধ</span>':status==='present'?'<span class="pill">Present</span>':'<span class="pill">খালি</span>';
+  card.innerHTML=`<div class="dayhead"><div><div class="date">${bn(d.getDate())} ${d.toLocaleDateString('bn-BD',{month:'long'})}</div><div class="weekday">${weekday(d)}</div></div>${tag}</div>`;
+  if(fri){
+   card.innerHTML+=`<label>শুক্রবারের অবস্থা</label><select data-k="${k}" data-f="status"><option value="blank">নির্বাচন করুন</option><option value="closed">বন্ধ – সাপ্তাহিক ছুটি</option><option value="open">খোলা – ৮ ঘণ্টা OT</option><option value="absent">Absent</option></select>`;
+  }else{
+   card.innerHTML+=`<label>হাজিরার অবস্থা</label><select data-k="${k}" data-f="status"><option value="blank">খালি / এখনো পূরণ করিনি</option><option value="present">Present</option><option value="absent">Absent</option></select>
+   <div class="fields"><div><label>আগমনের সময় (ম্যানুয়াল)</label><input type="time" value="${e.arrival||'08:00'}" data-k="${k}" data-f="arrival" ${status==='absent'?'disabled':''}></div><div><label>ছুটির সময় (ম্যানুয়াল)</label><input type="time" value="${e.leave||''}" data-k="${k}" data-f="leave" ${status==='absent'?'disabled':''}></div></div>
+   <div class="bio-actions"><button type="button" class="secondary" data-bio="arrival" data-k="${k}" ${status==='absent'?'disabled':''}>♧ ফিঙ্গারপ্রিন্ট দিয়ে আগমন</button><button type="button" class="secondary" data-bio="leave" data-k="${k}" ${status==='absent'?'disabled':''}>♧ ফিঙ্গারপ্রিন্ট দিয়ে ছুটি</button></div>
+   <label>ডিউটির ধরন</label><select data-k="${k}" data-f="shift" ${status==='absent'?'disabled':''}><option value="normal">সাধারণ ডিউটি</option><option value="night">নাইট ডিউটি</option></select>`;
+  }
+  card.innerHTML+=`<div class="result"><span>OT: <b>${bn(c.hours)} ঘণ্টা</b></span><b>${money(c.amount)}</b></div>`;
+  host.appendChild(card);
+  card.querySelectorAll('[data-f]').forEach(el=>{el.value=e[el.dataset.f]??(el.dataset.f==='status'?'blank':el.dataset.f==='shift'?'normal':'');});
+ });
+ host.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('change',()=>{
+  let k=el.dataset.k,f=el.dataset.f,e=getEntry(k);
+  e[f]=el.value;
+  if((f==='arrival'||f==='leave') && el.value && e.status==='blank') e.status='present';
+  if(f==='status'&&el.value==='absent'){e.leave='';e.shift='normal'}
+  if(f==='status'&&el.value==='blank'){e.leave=''}
+  state.days[k]=e;save();render();
+ }));
+ host.querySelectorAll('[data-bio]').forEach(btn=>btn.addEventListener('click',()=>stampTime(btn.dataset.k,btn.dataset.bio)));
+ let daily=(Number(state.salary)||0)/30, deduction=abs*daily, bonus=abs===0?BONUS:0;
+ let rows=[
+ ['মোট উপস্থিতি',bn(pres)+' দিন'],['মোট Absent',bn(abs)+' দিন'],['শুক্রবার খোলা',bn(frOpen)+' দিন'],['শুক্রবার বন্ধ',bn(frClosed)+' দিন'],
+ ['মোট OT ঘণ্টা',bn(totalH)+' ঘণ্টা'],['মোট OT টাকা',money(totalOT)],['মূল মাসিক বেতন',money(state.salary)],['দৈনিক বেতন (৩০ দিন)',money(daily)],['Absent বাবদ কর্তন',money(deduction)],['হাজিরা বোনাস',money(bonus)]
+ ];
+ document.getElementById('reportRows').innerHTML=rows.map(([a,b])=>`<div class="reportrow"><span>${a}</span><strong>${b}</strong></div>`).join('');
+}
+document.getElementById('salary').addEventListener('change',e=>{state.salary=Math.max(0,Number(e.target.value)||0);save();render()});
+document.getElementById('prev').onclick=()=>{periodStart=new Date(periodStart.getFullYear(),periodStart.getMonth()-1,26);render()};
+document.getElementById('next').onclick=()=>{periodStart=new Date(periodStart.getFullYear(),periodStart.getMonth()+1,26);render()};
+document.getElementById('backup').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SK-Shopik-OT-Backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();
+document.getElementById('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.days)throw 0;state=x;save();render();alert('ব্যাকআপ ফিরিয়ে আনা হয়েছে।')}catch(err){alert('এই ব্যাকআপ ফাইলটি পড়া যায়নি।')}};
+document.getElementById('bioRegister').onclick=registerBiometric;
+if(localStorage.getItem(BIO_KEY))setBioStatus('এই ফোনে বায়োমেট্রিক আগে থেকেই চালু করা আছে।');
+render();
+</script>
+</body></html>
